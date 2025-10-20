@@ -5,16 +5,24 @@ package twitter;
 
 import static org.junit.Assert.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.time.Instant;
+import java.util.*;
 
 import org.junit.Test;
 
 public class SocialNetworkTest {
 
+    private static final Instant d1 = Instant.parse("2016-02-17T10:00:00Z");
+    private static final Instant d2 = Instant.parse("2016-02-17T11:00:00Z");
+
+    private static final Tweet tweet1 = new Tweet(1, "alyssa", "is it reasonable to talk about rivest so much?", d1);
+    private static final Tweet tweet2 = new Tweet(2, "bbitdiddle", "rivest talk in 30 minutes #hype", d2);
+    private static final Tweet tweet3 = new Tweet(3, "xmed3", "til MAGA is stipud", d2);
+    private static final Tweet tweet4 = new Tweet(4, "femist1", "why are men", d2);
+    private static final Tweet tweet5 = new Tweet(5, "femist2", "why are men", d1);
+    private static final Tweet tweet6 = new Tweet(6, "tsfan11", "omg @taylorswift girliee congratss", d2);
+    private static final Tweet tweet7 = new Tweet(7, "politician101", "After a long night of talks mediated by @realdonaldtrump, I am pleased to announce that @narendramodi and @CMShehbaz have agreed to a FULL AND IMMEDIATE CEASEFIRE. Congratulations to both countries on using @common_sense and @great-1ntelligence. Thank you for your attention to this matter!", d2);
+    private static final Tweet tweet8 = new Tweet(8, "freelancer", "custom videos email at surybae@gmail.com", d1);
     /*
      * TODO: your testing strategies for these methods should go here.
      * See the ic03-testing exercise for examples of what a testing strategy comment looks like.
@@ -32,6 +40,33 @@ public class SocialNetworkTest {
         
         assertTrue("expected empty graph", followsGraph.isEmpty());
     }
+
+    @Test
+    public void testGuessFollowsGraphNoMentions() {
+        Map<String, Set<String>> followsGraph = SocialNetwork.guessFollowsGraph(new ArrayList<>(Arrays.asList(tweet1, tweet2)));
+
+        assertTrue("expected empty graph", followsGraph.isEmpty());
+    }
+
+    @Test
+    public void testGuessFollowsGraphSingleMention() {
+        Map<String, Set<String>> followsGraph = SocialNetwork.guessFollowsGraph(new ArrayList<>(Arrays.asList(tweet6)));
+
+        assertEquals("single entry", followsGraph.size(), 1);
+        assertTrue("expected one author", followsGraph.containsKey("tsfan11"));
+        assertEquals("expected one mention", followsGraph.get("tsfan11"), Set.of("taylorswift"));
+    }
+
+    @Test
+    public void testGuessFollowsGraphMultipleMentions() {
+        Map<String, Set<String>> followsGraph = SocialNetwork.guessFollowsGraph(new ArrayList<>(Arrays.asList(tweet6, tweet7)));
+        Map<String, Set<String>> expectedGraph = new HashMap<>();
+        expectedGraph.put("tsfan11", Set.of("taylorswift"));
+        expectedGraph.put("politician101", Set.of("realdonaldtrump", "narendramodi", "CMShehbaz", "common_sense", "great-1ntelligence"));
+
+        assertEquals("expected graph", followsGraph, expectedGraph);
+    }
+
     
     @Test
     public void testInfluencersEmpty() {
