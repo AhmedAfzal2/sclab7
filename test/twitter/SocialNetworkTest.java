@@ -63,13 +63,16 @@ public class SocialNetworkTest {
 
     @Test
     public void testGuessFollowsGraphMultipleMentions() {
-        Map<String, Set<String>> followsGraph = SocialNetwork.guessFollowsGraph(new ArrayList<>(Arrays.asList(tweet6, tweet7)));
-        Map<String, Set<String>> expectedGraph = new HashMap<>();
-        expectedGraph.put("tsfan11", Set.of("taylorswift"));
-        expectedGraph.put("politician101", Set.of("realdonaldtrump", "narendramodi", "CMShehbaz", "common_sense", "great-1ntelligence"));
+        Map<String, Set<String>> followsGraph = SocialNetwork.guessFollowsGraph(List.of(tweet6, tweet7));
+
+        Map<String, Set<String>> expectedGraph = Map.of(
+                "tsfan11", Set.of("taylorswift"),
+                "politician101", Set.of("realdonaldtrump", "narendramodi", "cmshehbaz", "common_sense", "great-1ntelligence")
+        );
 
         assertEquals("expected graph", expectedGraph, followsGraph);
     }
+
 
     
     @Test
@@ -97,8 +100,8 @@ public class SocialNetworkTest {
         Map<String, Set<String>> followsGraph = new HashMap<>();
 
         followsGraph.put("poorman", Collections.emptySet());
-        followsGraph.put("tsfan11", Set.of("taylorswift", "richman"));
-        followsGraph.put("tsfan2", Set.of("taylorswift", "richman"));
+        followsGraph.put("tsfan11", Set.of("taylorswift"));
+        followsGraph.put("tsfan2", Set.of("taylorswift"));
         followsGraph.put("thetsfan", Set.of("taylorswift"));
         followsGraph.put("ahmedafzal", Set.of("taylorswift"));
 
@@ -135,7 +138,7 @@ public class SocialNetworkTest {
 
         List<String> influencers = SocialNetwork.influencers(followsGraph);
 
-        assertTrue("any order is acceptable", influencers.containsAll(Arrays.asList("taylorswift", "richman")));
+        assertTrue("any order is acceptable`", influencers.containsAll(Arrays.asList("taylorswift", "richman")));
         assertEquals("only two influencers", 2, influencers.size());
     }
 

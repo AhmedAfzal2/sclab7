@@ -3,9 +3,7 @@
  */
 package twitter;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * SocialNetwork provides methods that operate on a social network.
@@ -41,7 +39,15 @@ public class SocialNetwork {
      *         either authors or @-mentions in the list of tweets.
      */
     public static Map<String, Set<String>> guessFollowsGraph(List<Tweet> tweets) {
-        throw new RuntimeException("not implemented");
+        Map<String, Set<String>> graph = new HashMap<String, Set<String>>();
+
+        for (Tweet tweet : tweets) {
+            if (graph.containsKey(tweet.getAuthor()))
+                graph.get(tweet.getAuthor()).addAll(Extract.getMentionedUsers(Arrays.asList(tweet)));
+            else
+                graph.put(tweet.getAuthor(), new HashSet<>(Extract.getMentionedUsers(Arrays.asList(tweet))));
+        }
+        return graph;
     }
 
     /**
@@ -54,7 +60,15 @@ public class SocialNetwork {
      *         descending order of follower count.
      */
     public static List<String> influencers(Map<String, Set<String>> followsGraph) {
-        throw new RuntimeException("not implemented");
-    }
+        Map<String, Integer> followerCount = new HashMap<>();
 
+        for (Set<String> follows : followsGraph.values())
+            for (String followed : follows)
+                followerCount.put(followed, followerCount.getOrDefault(followed, 0) + 1);
+
+        List<String> influencerList = new ArrayList<>(followerCount.keySet());
+        influencerList.sort((a, b) -> followerCount.get(b) - followerCount.get(a));
+
+        return influencerList;
+    }
 }
