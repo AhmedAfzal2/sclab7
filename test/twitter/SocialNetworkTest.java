@@ -44,17 +44,21 @@ public class SocialNetworkTest {
     @Test
     public void testGuessFollowsGraphNoMentions() {
         Map<String, Set<String>> followsGraph = SocialNetwork.guessFollowsGraph(new ArrayList<>(Arrays.asList(tweet1, tweet2)));
+        Map<String, Set<String>> expectedGraph = new HashMap<>();
 
-        assertTrue("expected empty graph", followsGraph.isEmpty());
+        expectedGraph.put("alyssa", Collections.emptySet());
+        expectedGraph.put("bbitdiddle", Collections.emptySet());
+
+        assertEquals("expected graph", expectedGraph, followsGraph);
     }
 
     @Test
     public void testGuessFollowsGraphSingleMention() {
         Map<String, Set<String>> followsGraph = SocialNetwork.guessFollowsGraph(new ArrayList<>(Arrays.asList(tweet6)));
 
-        assertEquals("single entry", followsGraph.size(), 1);
+        assertEquals("single entry", 1, followsGraph.size());
         assertTrue("expected one author", followsGraph.containsKey("tsfan11"));
-        assertEquals("expected one mention", followsGraph.get("tsfan11"), Set.of("taylorswift"));
+        assertEquals("expected one mention", Set.of("taylorswift"), followsGraph.get("tsfan11"));
     }
 
     @Test
@@ -64,7 +68,7 @@ public class SocialNetworkTest {
         expectedGraph.put("tsfan11", Set.of("taylorswift"));
         expectedGraph.put("politician101", Set.of("realdonaldtrump", "narendramodi", "CMShehbaz", "common_sense", "great-1ntelligence"));
 
-        assertEquals("expected graph", followsGraph, expectedGraph);
+        assertEquals("expected graph", expectedGraph, followsGraph);
     }
 
     
@@ -74,6 +78,65 @@ public class SocialNetworkTest {
         List<String> influencers = SocialNetwork.influencers(followsGraph);
         
         assertTrue("expected empty list", influencers.isEmpty());
+    }
+
+    @Test
+    public void testInfluencersSingleUserNoFollowers() {
+        Map<String, Set<String>> followsGraph = new HashMap<>();
+
+        // simulate return of user with no followers
+        followsGraph.put("poorman", Collections.emptySet());
+
+        List<String> influencers = SocialNetwork.influencers(followsGraph);
+
+        assertTrue("expected empty list", influencers.isEmpty());
+    }
+
+    @Test
+    public void testInfluencersOneInfluencer() {
+        Map<String, Set<String>> followsGraph = new HashMap<>();
+
+        followsGraph.put("poorman", Collections.emptySet());
+        followsGraph.put("tsfan11", Set.of("taylorswift", "richman"));
+        followsGraph.put("tsfan2", Set.of("taylorswift", "richman"));
+        followsGraph.put("thetsfan", Set.of("taylorswift"));
+        followsGraph.put("ahmedafzal", Set.of("taylorswift"));
+
+        List<String> influencers = SocialNetwork.influencers(followsGraph);
+
+        assertEquals("expected one influencer", 1, influencers.size());
+        assertTrue("expected influencer taylorswift", influencers.contains("taylorswift"));
+    }
+
+    @Test
+    public void testInfluencersMultipleInfluencers() {
+        Map<String, Set<String>> followsGraph = new HashMap<>();
+
+        followsGraph.put("poorman", Collections.emptySet());
+        followsGraph.put("tsfan11", Set.of("taylorswift", "richman"));
+        followsGraph.put("tsfan2", Set.of("taylorswift", "richman"));
+        followsGraph.put("thetsfan", Set.of("taylorswift"));
+        followsGraph.put("ahmedafzal", Set.of("taylorswift"));
+
+        List<String> influencers = SocialNetwork.influencers(followsGraph);
+
+        assertEquals("ordered two influencers", Arrays.asList("taylorswift", "richman"), influencers);
+    }
+
+    @Test
+    public void testInfluencersMultipleInfluencersTied() {
+        Map<String, Set<String>> followsGraph = new HashMap<>();
+
+        followsGraph.put("poorman", Collections.emptySet());
+        followsGraph.put("tsfan11", Set.of("taylorswift", "richman"));
+        followsGraph.put("tsfan2", Set.of("taylorswift", "richman"));
+        followsGraph.put("thetsfan", Set.of("taylorswift", "richman"));
+        followsGraph.put("ahmedafzal", Set.of("taylorswift", "richman"));
+
+        List<String> influencers = SocialNetwork.influencers(followsGraph);
+
+        assertTrue("any order is acceptable", influencers.containsAll(Arrays.asList("taylorswift", "richman")));
+        assertEquals("only two influencers", 2, influencers.size());
     }
 
     /*
